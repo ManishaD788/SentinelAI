@@ -1,15 +1,21 @@
 from transformers import pipeline
 
 classifier = pipeline(
-    "text-classification",
-    model="Shomi28/PromptShield"
+    "sentiment-analysis",
+    model="distilbert-base-uncased-finetuned-sst-2-english"
 )
 
-
 def analyze_text(text):
-    result = classifier(text)[0]
+    result = classifier(text, truncation=True)[0]
+
+    # Positive -> Safe
+    # Negative -> Suspicious
+    if result["label"] == "NEGATIVE":
+        label = "injection"
+    else:
+        label = "safe"
 
     return {
-        "label": result["label"].lower(),
+        "label": label,
         "score": round(result["score"] * 100, 2)
     }

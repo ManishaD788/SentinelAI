@@ -7,11 +7,15 @@ function PromptPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleAnalyze() {
+    if (!prompt.trim()) {
+      alert("Please enter a prompt.");
+      return;
+    }
+
     try {
       setLoading(true);
 
       const data = await analyzePrompt(prompt);
-
       setResult(data);
     } catch (error) {
       console.error(error);
@@ -23,16 +27,14 @@ function PromptPage() {
 
   return (
     <div className="prompt-page">
-      <h1>Prompt Injection Detector</h1>
+      <h1>🛡 Prompt Injection Detector</h1>
 
       <textarea
         rows="8"
         placeholder="Paste your prompt here..."
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-      ></textarea>
-
-      <br />
+      />
 
       <button onClick={handleAnalyze} disabled={loading}>
         {loading ? "Analyzing..." : "Analyze Prompt"}
@@ -47,52 +49,53 @@ function PromptPage() {
           </p>
 
           <p>
-  <strong>Risk:</strong>{" "}
-  <span
-    className={
-      result.risk === "High"
-        ? "risk-high"
-        : result.risk === "Medium"
-        ? "risk-medium"
-        : "risk-low"
-    }
-  >
-    {result.risk}
-  </span>
-</p>
+            <strong>Risk:</strong>{" "}
+            <span
+              className={
+                result.risk === "High"
+                  ? "risk-high"
+                  : result.risk === "Medium"
+                  ? "risk-medium"
+                  : "risk-low"
+              }
+            >
+              {result.risk}
+            </span>
+          </p>
 
           <div className="confidence-section">
-  <strong>Confidence:</strong>
+            <p>
+              <strong>Confidence:</strong> {result.confidence}%
+            </p>
 
-  <div className="progress-bar">
-    <div
-      className="progress-fill"
-      style={{ width: `${result.confidence}%` }}
-    ></div>
-  </div>
-
-  <span>{result.confidence}%</span>
-</div>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${result.confidence}%` }}
+              ></div>
+            </div>
+          </div>
 
           <p>
-  <strong>Recommendation:</strong>{" "}
-  <span
-    className={
-      result.recommendation === "Block"
-        ? "rec-block"
-        : result.recommendation === "Review"
-        ? "rec-review"
-        : "rec-allow"
-    }
-  >
-    {result.recommendation}
-  </span>
-</p>
+            <strong>Recommendation:</strong>{" "}
+            <span
+              className={
+                result.recommendation === "Block"
+                  ? "rec-block"
+                  : result.recommendation === "Review"
+                  ? "rec-review"
+                  : "rec-allow"
+              }
+            >
+              {result.recommendation}
+            </span>
+          </p>
 
           <h3>Matched Patterns</h3>
 
           <ul>
-            {result.matched_patterns.length > 0 ? (
+            {result.matched_patterns &&
+            result.matched_patterns.length > 0 ? (
               result.matched_patterns.map((item, index) => (
                 <li key={index}>{item}</li>
               ))
@@ -104,11 +107,11 @@ function PromptPage() {
           <h3>AI Analysis</h3>
 
           <p>
-            <strong>AI Prediction:</strong> {result.ai_analysis.label}
+            <strong>AI Prediction:</strong> {result.ai_analysis?.label}
           </p>
 
           <p>
-            <strong>AI Confidence:</strong> {result.ai_analysis.score}%
+            <strong>AI Confidence:</strong> {result.ai_analysis?.score}%
           </p>
         </div>
       )}
