@@ -1,19 +1,32 @@
-from transformers import pipeline
+import os
+import requests
 
-classifier = pipeline(
-    "sentiment-analysis",
-    model="distilbert-base-uncased-finetuned-sst-2-english"
-)
+HF_TOKEN = os.getenv("HF_TOKEN")
+
+API_URL = "https://api-inference.huggingface.co/models/distilbert-base-uncased-finetuned-sst-2-english"
+
+headers = {
+    "Authorization": f"Bearer {HF_TOKEN}"
+}
+
 
 def analyze_text(text):
-    result = classifier(text, truncation=True)[0]
+    response = requests.post(
+        API_URL,
+        headers=headers,
+        json={"inputs": text},
+        timeout=30
+    )
 
-    # Positive -> Safe
-    # Negative -> Suspicious
-    if result["label"] == "NEGATIVE":
-        label = "injection"
-    else:
-        label = "safe"
+    if response.status_code != 200:
+        return {
+            "label": "safe",
+            "score": 0
+        }
+
+    result = response.json()[0]
+
+    label = "injection" if result["label"] == "NEGATIVE" else "safe"
 
     return {
         "label": label,

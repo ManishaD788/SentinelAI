@@ -5,7 +5,6 @@ import Home from "./pages/Home";
 import PromptPage from "./pages/PromptPage";
 import PhishingPage from "./pages/PhishingPage";
 
-
 function App() {
   return (
     <>
