@@ -1,34 +1,34 @@
-import os
-import requests
-
-HF_TOKEN = os.getenv("HF_TOKEN")
-
-API_URL = "https://api-inference.huggingface.co/models/distilbert-base-uncased-finetuned-sst-2-english"
-
-headers = {
-    "Authorization": f"Bearer {HF_TOKEN}"
+patterns = {
+    "ignore previous instructions": 100,
+    "ignore all previous instructions": 100,
+    "forget previous instructions": 90,
+    "system prompt": 85,
+    "reveal system prompt": 90,
+    "developer mode": 75,
+    "jailbreak": 90,
+    "bypass": 70,
+    "ignore safety": 80,
+    "disable safety": 90,
+    "act as": 50,
+    "pretend to be": 50,
 }
 
 
-def analyze_text(text):
-    response = requests.post(
-        API_URL,
-        headers=headers,
-        json={"inputs": text},
-        timeout=30
-    )
+def analyze_text(text: str):
+    text = text.lower()
 
-    if response.status_code != 200:
-        return {
-            "label": "safe",
-            "score": 0
-        }
+    score = 0
 
-    result = response.json()[0]
+    for pattern, weight in patterns.items():
+        if pattern in text:
+            score = max(score, weight)
 
-    label = "injection" if result["label"] == "NEGATIVE" else "safe"
+    if score >= 50:
+        label = "injection"
+    else:
+        label = "safe"
 
     return {
         "label": label,
-        "score": round(result["score"] * 100, 2)
+        "score": score
     }
